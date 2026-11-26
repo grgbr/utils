@@ -242,5 +242,6 @@ etux_spawn_system(const char *path,
 		usig_action(SIGQUIT, &quit, NULL);
 	}
 	uthr_unlock_mutex(&lock);
+	usig_procmask(SIG_SETMASK, &omask, NULL);
 	return ret;
 }
