@@ -247,4 +247,106 @@ etux_timer_issue_msec(void)
 	return msec;
 }
 
+#if defined(CONFIG_UTILS_TIMER_FD) && defined(CONFIG_UTILS_POLL)
+
+int
+etux_timer_dispatch_work(struct upoll_worker * worker,
+                         uint32_t              state __unused,
+                         const struct upoll *  poller __unused)
+{
+	etux_timer_assert_intern(worker);
+	etux_timer_assert_intern(state);
+	etux_timer_assert_intern(!(state & EPOLLOUT));
+	etux_timer_assert_intern(!(state & EPOLLRDHUP));
+	etux_timer_assert_intern(!(state & EPOLLPRI));
+	etux_timer_assert_intern(!(state & EPOLLHUP));
+	etux_timer_assert_intern(!(state & EPOLLERR));
+	etux_timer_assert_intern(state & EPOLLIN);
+	etux_timer_assert_intern(poller);
+
+	struct etux_timer_list_work * wk;
+	uint64_t                      ovr __unused;
+	ssize_t                       ret;
+	bool                          eintr = false;
+
+	wk = containerof(worker, struct etux_timer_list_work, base);
+	etux_timer_assert_intern(wk->fd >= 0);
+
+	while (true) {
+		ret = etux_timerfd_state(fd, &ovr);
+		if (ret != -EINTR)
+			break;
+		eintr = true;
+	}
+
+	switch (ret) {
+	case sizeof(ovr):
+		/* Our timer has expired. */
+		etux_timer_assert_intern(ovr == 1);
+		break;
+
+	case -EAGAIN:
+		/*
+		 * No timer expired.
+		 * This should never happen since we should be called from a
+		 * poller monitoring the activity of our own timerfd.
+		 * See section "Operating on a timer file descriptor" of
+		 * timerfd_create(2).
+		 */
+	case 0:
+	case -ECANCELED:
+		/*
+		 * There has been a real-time clock discontinuous change.
+		 * As we don't use realtime clocks, i.e., either CLOCK_REALTIME
+		 * or CLOCK_REALTIME_ALARM, this should never happen !
+		 * See section "Operating on a timer file descriptor" of
+		 * timerfd_create(2).
+		 */
+	default:
+		etux_timer_assert_intern(0);
+	}
+
+	return (!eintr) ? 0 : -EINTR;
+}
+
+int
+etux_timer_init_work(struct etux_timer_work * worker,
+                     int                      flags,
+                     upoll_dispatch_fn *      dispatch)
+{
+	etux_timer_assert_api(worker);
+	etux_timer_assert_api(!(flags & ~TFD_CLOEXEC));
+
+	int ret;
+
+	ret = etux_timerfd_open(CLOCK_MONOTONIC, flags | TFD_NONBLOCK);
+	if (ret < 0)
+		return ret;
+
+	worker->fd = ret;
+	ret = upoll_register_dispatch(poller,
+	                              ret,
+	                              EPOLLIN,
+	                              &worker->base,
+	                              dispatch)
+	if (!ret)
+		return 0;
+
+	etux_timerfd_close(worker->fd);
+
+	return ret;
+}
+
+void
+etux_timer_fini_work(struct etux_timer_work * worker)
+{
+	etux_timer_assert_api(worker);
+	etux_timer_assert_api(worker->fd >= 0);
+
+	upoll_unregister(poller, worker->fd);
+	etux_timerfd_close(worker->fd);
+}
+
+#endif /* defined(CONFIG_UTILS_TIMER_FD) && defined(CONFIG_UTILS_POLL) */
+
 /* ex: set filetype=c : */

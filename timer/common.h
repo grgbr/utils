@@ -179,6 +179,37 @@ etux_timer_issue_tick(void)
 	__utils_nothrow __warn_result __leaf __export_intern;
 
 /******************************************************************************
+ * Timer worker generic logic
+ ******************************************************************************/
+
+#if defined(CONFIG_UTILS_TIMER_FD) && defined(CONFIG_UTILS_POLL)
+
+#include <utils/poll.h>
+
+struct etux_timer_work {
+	struct upoll_worker base;
+	int                 fd;
+};
+
+extern int
+etux_timer_dispatch_work(struct upoll_worker * worker,
+                         uint32_t              state,
+                         const struct upoll *  poller)
+	__utils_nonull(1, 3) __export_intern;
+
+extern int
+etux_timer_init_work(struct etux_timer_work * worker,
+                     int                      flags,
+                     upoll_dispatch_fn *      dispatch)
+	__utils_nonull(1, 3) __export_intern;
+
+extern void
+etux_timer_fini_work(struct etux_timer_work * worker)
+	__utils_nonull(1) __export_intern;
+
+#endif /* defined(CONFIG_UTILS_TIMER_FD) && defined(CONFIG_UTILS_POLL) */
+
+/******************************************************************************
  * Tracing handling
  ******************************************************************************/
 

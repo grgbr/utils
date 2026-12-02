@@ -63,6 +63,29 @@ usig_action(int                                 signum,
 
 #endif /* defined(CONFIG_UTILS_ASSERT_API) */
 
+#if defined(CONFIG_UTILS_ASSERT_API)
+
+static inline __utils_nonull(2) __utils_nothrow
+void
+usig_restore(int signum, const struct sigaction * __restrict act)
+{
+	usig_assert_api(signum > 0);
+	usig_assert_api(act);
+
+	usig_assert_api(!sigaction(signum, act, NULL));
+}
+
+#else  /* !defined(CONFIG_UTILS_ASSERT_API) */
+
+static inline __utils_nonull(2) __utils_nothrow
+void
+usig_restore(int signum, const struct sigaction * __restrict act)
+{
+	sigaction(signum, act, NULL);
+}
+
+#endif /* defined(CONFIG_UTILS_ASSERT_API) */
+
 static inline __utils_nonull(1) __utils_nothrow
 int
 usig_isemptyset(const sigset_t * set)
@@ -232,6 +255,18 @@ usig_procmask(int                         how,
 
 #endif /* defined(CONFIG_UTILS_ASSERT_API) */
 
+extern const struct sigaction * const usig_dflt_act;
+
+extern void
+usig_default(int signum, struct sigaction * __restrict old)
+	__utils_nothrow __leaf;
+
+extern void
+usig_default_set(const sigset_t * __restrict set)
+	__utils_nonull(1) __utils_nothrow __leaf;
+
+extern const struct sigaction * const usig_ign_act;
+
 extern void
 usig_ignore(int signum, struct sigaction * __restrict old)
 	__utils_nothrow __leaf;
@@ -243,7 +278,6 @@ usig_ignore_set(const sigset_t * __restrict set)
 extern const sigset_t * const         usig_inval_msk;
 extern const sigset_t * const         usig_empty_msk;
 extern const sigset_t * const         usig_full_msk;
-extern const struct sigaction * const usig_dflt_act;
 
 struct usig_new_act {
 	unsigned int             no;
