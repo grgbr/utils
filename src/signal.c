@@ -16,14 +16,12 @@ const sigset_t * const         usig_full_msk = &__usig_full_msk;
 
 static struct sigaction        __usig_dflt_act = {
 	.sa_handler = SIG_DFL,
-	.sa_mask    = { { 0, }, },
 	.sa_flags   = 0
 };
 const struct sigaction * const usig_dflt_act = &__usig_dflt_act;
 
-static const struct sigaction __usig_ign_act = {
+static struct sigaction __usig_ign_act = {
 	.sa_handler = SIG_IGN,
-	.sa_mask    = { { 0, }, },
 	.sa_flags   = 0
 };
 const struct sigaction * const usig_ign_act = &__usig_ign_act;
@@ -77,6 +75,19 @@ usig_ctor(void)
 	usig_delset(&__usig_full_msk, SIGABRT);
 
 	__usig_dflt_act.sa_mask = __usig_empty_msk;
+	__usig_ign_act.sa_mask = __usig_empty_msk;
+}
+
+void
+usig_notset(sigset_t * dest, const sigset_t * src)
+{
+	usig_assert_api(dest);
+	usig_assert_api(src);
+
+	int w = stroll_array_nr(dest->__val);
+
+	while (--w >= 0)
+		dest->__val[w] = ~src->__val[w];
 }
 
 void
@@ -167,18 +178,6 @@ usig_ignore_set(const sigset_t * __restrict set)
 		if (usig_ismember(set, s))
 			usig_action(s, &__usig_ign_act, NULL);
 	}
-}
-
-void
-usig_notset(sigset_t * dest, const sigset_t * src)
-{
-	usig_assert_api(dest);
-	usig_assert_api(src);
-
-	int w = stroll_array_nr(dest->__val);
-
-	while (--w >= 0)
-		dest->__val[w] = ~src->__val[w];
 }
 
 #if defined(CONFIG_UTILS_SIGNAL_FD)

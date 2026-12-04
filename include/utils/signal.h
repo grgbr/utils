@@ -36,56 +36,6 @@
 
 #endif /* defined(CONFIG_UTILS_ASSERT_API) */
 
-#if defined(CONFIG_UTILS_ASSERT_API)
-
-static inline __utils_nothrow
-void
-usig_action(int                                 signum,
-            const struct sigaction * __restrict act,
-            struct sigaction * __restrict       oldact)
-{
-	usig_assert_api(signum > 0);
-	usig_assert_api(act || oldact);
-
-	usig_assert_api(!sigaction(signum, act, oldact));
-}
-
-#else  /* !defined(CONFIG_UTILS_ASSERT_API) */
-
-static inline __utils_nothrow
-void
-usig_action(int                                 signum,
-            const struct sigaction * __restrict act,
-            struct sigaction * __restrict       oldact)
-{
-	sigaction(signum, act, oldact);
-}
-
-#endif /* defined(CONFIG_UTILS_ASSERT_API) */
-
-#if defined(CONFIG_UTILS_ASSERT_API)
-
-static inline __utils_nonull(2) __utils_nothrow
-void
-usig_restore(int signum, const struct sigaction * __restrict act)
-{
-	usig_assert_api(signum > 0);
-	usig_assert_api(act);
-
-	usig_assert_api(!sigaction(signum, act, NULL));
-}
-
-#else  /* !defined(CONFIG_UTILS_ASSERT_API) */
-
-static inline __utils_nonull(2) __utils_nothrow
-void
-usig_restore(int signum, const struct sigaction * __restrict act)
-{
-	sigaction(signum, act, NULL);
-}
-
-#endif /* defined(CONFIG_UTILS_ASSERT_API) */
-
 static inline __utils_nonull(1) __utils_nothrow
 int
 usig_isemptyset(const sigset_t * set)
@@ -251,6 +201,56 @@ usig_procmask(int                         how,
               sigset_t * __restrict       oldset)
 {
 	sigprocmask(how, set, oldset);
+}
+
+#endif /* defined(CONFIG_UTILS_ASSERT_API) */
+
+#if defined(CONFIG_UTILS_ASSERT_API)
+
+static inline __utils_nothrow
+void
+usig_action(int                                 signum,
+            const struct sigaction * __restrict act,
+            struct sigaction * __restrict       oldact)
+{
+	usig_assert_api(signum > 0);
+	usig_assert_api(act || oldact);
+
+	usig_assert_api(!sigaction(signum, act, oldact));
+}
+
+#else  /* !defined(CONFIG_UTILS_ASSERT_API) */
+
+static inline __utils_nothrow
+void
+usig_action(int                                 signum,
+            const struct sigaction * __restrict act,
+            struct sigaction * __restrict       oldact)
+{
+	sigaction(signum, act, oldact);
+}
+
+#endif /* defined(CONFIG_UTILS_ASSERT_API) */
+
+#if defined(CONFIG_UTILS_ASSERT_API)
+
+static inline __utils_nonull(2) __utils_nothrow
+void
+usig_setup(int signum, const struct sigaction * __restrict act)
+{
+	usig_assert_api(signum > 0);
+	usig_assert_api(act);
+
+	usig_assert_api(!sigaction(signum, act, NULL));
+}
+
+#else  /* !defined(CONFIG_UTILS_ASSERT_API) */
+
+static inline __utils_nonull(2) __utils_nothrow
+void
+usig_setup(int signum, const struct sigaction * __restrict act)
+{
+	sigaction(signum, act, NULL);
 }
 
 #endif /* defined(CONFIG_UTILS_ASSERT_API) */
