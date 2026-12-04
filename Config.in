@@ -303,4 +303,11 @@ config UTILS_PRNG
 	help
 	  Build utils library with support for pseudo random integer generator.
 
+config UTILS_SPAWN
+	bool "Process spawner"
+	select UTILS_PATH if (UTILS_ASSERT_API = y || UTILS_ASSERT_INTERN = y)
+	default y
+	help
+	  Build utils library with the ability to spawn processes.
+
 # ex: ft=kconfig:
