@@ -300,6 +300,20 @@ usig_restore_actions(const struct usig_orig_act orig[__restrict_arr],
                      unsigned int               nr)
 	__utils_nonull(1) __utils_nothrow;
 
+static inline __utils_nothrow
+int
+usig_kill(pid_t pid, int signum)
+{
+	usig_assert_api(signum > 0);
+
+	if (!kill(pid, signum))
+		return 0;
+
+	usig_assert_api(errno != EINVAL);
+
+	return -errno;
+}
+
 #if defined(CONFIG_UTILS_SIGNAL_FD)
 
 #include <utils/fd.h>
