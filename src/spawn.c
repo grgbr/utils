@@ -31,9 +31,9 @@ etux_spawn_popen(const char *path,
 		 char *const envp[],
 		 int flags)
 {
-	spawn_assert_api(upath_validate_path_name(path) > 0);
-	spawn_assert_api(!(flags & ~(O_WRONLY | O_RDONLY | O_CLOEXEC)));
-	spawn_assert_api((flags & O_WRONLY) ^ (flags & O_RDONLY));
+	etux_spawn_assert_api(upath_validate_path_name(path) > 0);
+	etux_spawn_assert_api(!(flags & ~(O_WRONLY | O_RDONLY | O_CLOEXEC)));
+	etux_spawn_assert_api((flags & O_WRONLY) ^ (flags & O_RDONLY));
 
 	struct popen_ctx *ctx;
 	struct popen_ctx *entrie;
@@ -132,7 +132,7 @@ free:
 int
 etux_spawn_pclose(FILE *stream)
 {
-	spawn_assert_api(stream);
+	etux_spawn_assert_api(stream);
 
 	pid_t pid;
 	pid_t wait_pid;
@@ -149,7 +149,7 @@ etux_spawn_pclose(FILE *stream)
 	}
 
 	if (!found) {
-		spawn_assert_api(found);
+		etux_spawn_assert_api(found);
 		return -EBADF;
 	}
 
