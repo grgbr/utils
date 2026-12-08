@@ -22,6 +22,8 @@
 #include <utils/cdefs.h>
 #include <stdbool.h>
 #include <signal.h>
+#include <errno.h>
+
 
 #if defined(CONFIG_UTILS_ASSERT_API)
 
@@ -90,8 +92,6 @@ usig_fillset(sigset_t * set)
 #endif /* defined(CONFIG_UTILS_ASSERT_API) */
 
 #if defined(CONFIG_UTILS_ASSERT_API)
-
-#include <errno.h>
 
 static inline __utils_nonull(1) __utils_nothrow
 void
