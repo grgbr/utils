@@ -156,22 +156,21 @@ etux_spawn_waitid(idtype_t type, id_t id, siginfo_t * info, int options)
 	return -errno;
 }
 
-extern __utils_nonull(1)
+extern __utils_nonull(1, 2)
 FILE *
-etux_spawn_popen(const char *path,
-		 char *const argv[],
-		 char *const envp[],
-		 int flags);
+etux_spawn_popen(const char * path,
+		 char * const argv[],
+		 char * const envp[],
+		 int          flags);
 
 extern __utils_nonull(1)
 int
-etux_spawn_pclose(FILE *stream);
+etux_spawn_pclose(FILE * stream);
 
-extern __utils_nonull(1)
+extern __utils_nonull(1, 2)
 int
-etux_spawn_system(const char *path,
-		  char *const argv[],
-		  char *const envp[]);
+etux_spawn_system(const char * path,
+		  char * const argv[],
+		  char * const envp[]);
 
 #endif /* _ETUX_SPAWN_H */
-

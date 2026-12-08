@@ -20,6 +20,12 @@ static struct sigaction        __usig_dflt_act = {
 };
 const struct sigaction * const usig_dflt_act = &__usig_dflt_act;
 
+static struct sigaction __usig_ign_act = {
+	.sa_handler = SIG_IGN,
+	.sa_flags   = 0
+};
+const struct sigaction * const usig_ign_act = &__usig_ign_act;
+
 static __ctor() __utils_nothrow
 void
 usig_ctor(void)
@@ -69,6 +75,19 @@ usig_ctor(void)
 	usig_delset(&__usig_full_msk, SIGABRT);
 
 	__usig_dflt_act.sa_mask = __usig_empty_msk;
+	__usig_ign_act.sa_mask = __usig_empty_msk;
+}
+
+void
+usig_notset(sigset_t * dest, const sigset_t * src)
+{
+	usig_assert_api(dest);
+	usig_assert_api(src);
+
+	int w = stroll_array_nr(dest->__val);
+
+	while (--w >= 0)
+		dest->__val[w] = ~src->__val[w];
 }
 
 void
@@ -117,10 +136,27 @@ usig_restore_actions(const struct usig_orig_act orig[__restrict_arr],
 	}
 }
 
-static const struct sigaction usig_ign_act = {
-	.sa_handler = SIG_IGN,
-	.sa_flags   = 0
-};
+void
+usig_default(int signum, struct sigaction * __restrict old)
+{
+	usig_assert_api(signum > 0);
+	usig_assert_api(!usig_ismember(&__usig_inval_msk, signum));
+
+	usig_action(signum, &__usig_dflt_act, old);
+}
+
+void
+usig_default_set(const sigset_t * __restrict set)
+{
+	usig_assert_api(set);
+
+	int s;
+
+	for (s = 1; s < NSIG; s++) {
+		if (usig_ismember(set, s))
+			usig_action(s, &__usig_dflt_act, NULL);
+	}
+}
 
 void
 usig_ignore(int signum, struct sigaction * __restrict old)
@@ -128,7 +164,7 @@ usig_ignore(int signum, struct sigaction * __restrict old)
 	usig_assert_api(signum > 0);
 	usig_assert_api(!usig_ismember(&__usig_inval_msk, signum));
 
-	usig_action(signum, &usig_ign_act, old);
+	usig_action(signum, &__usig_ign_act, old);
 }
 
 void
@@ -140,20 +176,8 @@ usig_ignore_set(const sigset_t * __restrict set)
 
 	for (s = 1; s < NSIG; s++) {
 		if (usig_ismember(set, s))
-			usig_action(s, &usig_ign_act, NULL);
+			usig_action(s, &__usig_ign_act, NULL);
 	}
-}
-
-void
-usig_notset(sigset_t * dest, const sigset_t * src)
-{
-	usig_assert_api(dest);
-	usig_assert_api(src);
-
-	int w = stroll_array_nr(dest->__val);
-
-	while (--w >= 0)
-		dest->__val[w] = ~src->__val[w];
 }
 
 #if defined(CONFIG_UTILS_SIGNAL_FD)
