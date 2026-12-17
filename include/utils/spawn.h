@@ -142,7 +142,8 @@ etux_spawn_waitid(idtype_t type, id_t id, siginfo_t * info, int options)
 	                      (type == P_ALL));
 	etux_spawn_assert_api((type != P_PID) || (id > 0));
 	etux_spawn_assert_api(info);
-	etux_spawn_assert_api(!(options & ~ETUX_SPAWN_WAITID_VALID_FLAGS));
+	etux_spawn_assert_api(!((unsigned int)options &
+	                        ~ETUX_SPAWN_WAITID_VALID_FLAGS));
 
 	if (!waitid(type, id, info, options))
 		return 0;
